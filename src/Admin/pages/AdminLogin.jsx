@@ -90,7 +90,7 @@ function AdminLogin() {
       <div className="admin-login-card">
 
         <div className="admin-login-brand">
-          <div className="admin-brand-logo">N</div>
+          <div className="admin-brand-logo">A</div>
           <h1>ARVEX</h1>
           <span>ADMINISTRATION PORTAL</span>
         </div>

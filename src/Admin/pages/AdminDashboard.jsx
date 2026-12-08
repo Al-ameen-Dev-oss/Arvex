@@ -211,12 +211,11 @@ function AdminDashboard() {
 
       {/* Sidebar */}
       <aside className={`admin-sidebar ${sidebarOpen ? 'active' : ''}`}>
-
+<div className="admin-brand-logo">A</div>
         <div className="admin-sidebar-brand">
-          <div className="admin-brand-logo">N</div>
 
           <div>
-            <h2>NEXORA</h2>
+            <h2>ARVEX</h2>
             <span>ADMIN PORTAL</span>
           </div>
         </div>

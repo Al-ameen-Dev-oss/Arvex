@@ -200,13 +200,13 @@ export default function Contact() {
             </p>
 
             <div className="contact-details">
-              <a href="mailto:hello@nexora.com" className="contact-detail">
+              <a href="mailto:lmuhammad7341585@gmail.com" className="contact-detail">
                 <div className="contact-icon">
                   <Mail size={18} />
                 </div>
                 <div>
                   <span>Email</span>
-                  <strong>hello@nexora.com</strong>
+                  <strong>lmuhammad7341585@gmail.com</strong>
                 </div>
               </a>
 

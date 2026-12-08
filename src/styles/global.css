@@ -1,21 +1,19 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
   --primary: #111111;
   --secondary: #666666;
   --accent: #2563eb;
-
   --background: #f8f8f6;
   --surface: #ffffff;
   --surface-hover: #f1f1ee;
   --border: #e7e7e4;
-
   --max-width: 1180px;
 
   font-family: 'DM Sans', sans-serif;
   color: var(--primary);
   background: var(--background);
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -25,33 +23,56 @@
   --primary: #f5f5f5;
   --secondary: #a1a1aa;
   --accent: #60a5fa;
-
   --background: #0d0d0f;
   --surface: #171719;
   --surface-hover: #202024;
   --border: #2a2a2e;
 }
 
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
 html {
+  width: 100%;
+  min-width: 320px;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
+  width: 100%;
   min-width: 320px;
   min-height: 100vh;
-
+  overflow-x: clip;
   background: var(--background);
   color: var(--primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
 
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+#root {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+main {
+  width: 100%;
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+img {
+  display: block;
+  height: auto;
 }
 
 a {
@@ -61,8 +82,10 @@ a {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
+  max-width: 100%;
 }
 
 button {
@@ -70,17 +93,13 @@ button {
   cursor: pointer;
 }
 
-img {
-  display: block;
-  max-width: 100%;
-}
-
 .container {
   width: min(100% - 40px, var(--max-width));
-  margin: 0 auto;
+  margin-inline: auto;
 }
 
 .section {
+  width: 100%;
   padding: 100px 0;
 }
 
@@ -90,6 +109,7 @@ img {
   line-height: 1.1;
   font-weight: 700;
   letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
 }
 
 .section-text {
@@ -102,19 +122,12 @@ img {
   align-items: center;
   justify-content: center;
   gap: 8px;
-
   padding: 13px 20px;
-
   border-radius: 8px;
-
   font-size: 14px;
   font-weight: 600;
-
-  transition:
-    transform 0.25s ease,
-    background 0.25s ease,
-    color 0.25s ease,
-    border-color 0.25s ease;
+  transition: transform 0.25s ease, background 0.25s ease,
+    color 0.25s ease, border-color 0.25s ease;
 }
 
 .btn:hover {
@@ -140,9 +153,10 @@ img {
   background: var(--surface);
 }
 
+/* Tablet */
 @media (max-width: 768px) {
   .container {
-    width: min(100% - 30px, var(--max-width));
+    width: calc(100% - 32px);
   }
 
   .section {
@@ -150,54 +164,48 @@ img {
   }
 }
 
+/* Mobile */
 @media (max-width: 480px) {
+  .container {
+    width: calc(100% - 28px);
+  }
+
   .section {
     padding: 60px 0;
   }
 
+  .section-title {
+    font-size: clamp(1.8rem, 8vw, 2.5rem);
+  }
+
   .btn {
-    width: 100%;
+    max-width: 100%;
   }
 }
 
-/* ================================
-   FOOTER
-================================ */
-
+/* Footer */
 .footer {
   padding: 70px 0 25px;
-
   background: var(--surface);
   color: var(--primary);
-
   border-top: 1px solid var(--border);
-
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    border-color 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .footer-main {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-
   gap: 40px;
-
   padding-bottom: 60px;
-
   border-bottom: 1px solid var(--border);
 }
 
 .footer-logo {
   font-family: 'Manrope', sans-serif;
-
   font-size: 28px;
   font-weight: 800;
-
   letter-spacing: -0.05em;
-
   color: var(--primary);
 }
 
@@ -207,11 +215,8 @@ img {
 
 .footer-main p {
   max-width: 300px;
-
   margin-top: 15px;
-
   color: var(--secondary);
-
   font-size: 14px;
   line-height: 1.6;
 }
@@ -220,15 +225,10 @@ img {
   display: flex;
   align-items: center;
   gap: 8px;
-
   color: var(--primary);
-
   font-size: 14px;
   font-weight: 600;
-
-  transition:
-    gap 0.25s ease,
-    color 0.25s ease;
+  transition: gap 0.25s ease, color 0.25s ease;
 }
 
 .footer-link:hover {
@@ -239,11 +239,9 @@ img {
 .footer-bottom {
   display: flex;
   justify-content: space-between;
-
+  gap: 15px;
   padding-top: 22px;
-
   color: var(--secondary);
-
   font-size: 11px;
 }
 
@@ -255,7 +253,7 @@ img {
   .footer-main {
     align-items: flex-start;
     flex-direction: column;
-
+    gap: 25px;
     padding-bottom: 40px;
   }
 
