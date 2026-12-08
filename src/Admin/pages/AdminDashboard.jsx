@@ -1,0 +1,600 @@
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+
+import {
+  FiSearch,
+  FiLogOut,
+  FiRefreshCw,
+  FiEye,
+  FiCheck,
+  FiX,
+  FiClock,
+  FiFileText,
+  FiMail,
+  FiUser,
+  FiCalendar,
+  FiChevronDown,
+  FiMenu,
+  FiAlertCircle,
+  FiCheckCircle,
+  FiSun,
+  FiMoon,
+} from 'react-icons/fi'
+
+import { supabase } from '../../lib/supabase'
+import '../styles/AdminDashboard.css'
+
+function AdminDashboard() {
+  const navigate = useNavigate()
+
+  const [requests, setRequests] = useState([])
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [selectedRequest, setSelectedRequest] = useState(null)
+
+  const [loading, setLoading] = useState(true)
+  const [updatingId, setUpdatingId] = useState(null)
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  // Theme preference
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('nexora-admin-theme') || 'light'
+    } catch {
+      return 'light'
+    }
+  })
+
+  // Apply and remember theme
+  useEffect(() => {
+    document.documentElement.setAttribute('data-admin-theme', theme)
+
+    try {
+      localStorage.setItem('nexora-admin-theme', theme)
+    } catch (error) {
+      console.error('Could not save theme preference:', error)
+    }
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme((current) => current === 'light' ? 'dark' : 'light')
+  }
+
+  // Fetch customer requests
+  const fetchRequests = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    setNotice('')
+
+    const { data, error: fetchError } = await supabase
+      .from('requests')
+      .select('*')
+      .order('created_at', { ascending: false })
+
+    if (fetchError) {
+      setError(fetchError.message)
+      setRequests([])
+    } else {
+      setRequests(data || [])
+    }
+
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    fetchRequests()
+  }, [fetchRequests])
+
+  // Search and filter
+  const filteredRequests = useMemo(() => {
+    const term = search.trim().toLowerCase()
+
+    return requests.filter((request) => {
+      const matchesSearch =
+        !term ||
+        request.request_code?.toLowerCase().includes(term) ||
+        request.name?.toLowerCase().includes(term) ||
+        request.email?.toLowerCase().includes(term)
+
+      const matchesFilter =
+        filter === 'all' || request.status === filter
+
+      return matchesSearch && matchesFilter
+    })
+  }, [requests, search, filter])
+
+  // Dashboard statistics
+  const counts = useMemo(() => ({
+    total: requests.length,
+    pending: requests.filter((item) => item.status === 'pending').length,
+    approved: requests.filter((item) => item.status === 'approved').length,
+    rejected: requests.filter((item) => item.status === 'rejected').length,
+  }), [requests])
+
+  // Update request status
+  const updateStatus = async (requestId, newStatus) => {
+    setUpdatingId(requestId)
+    setError('')
+    setNotice('')
+
+    const { data, error: updateError } = await supabase
+      .from('requests')
+      .update({ status: newStatus })
+      .eq('id', requestId)
+      .select()
+      .single()
+
+    if (updateError) {
+      setError(updateError.message)
+    } else {
+      setRequests((current) =>
+        current.map((request) =>
+          request.id === requestId
+            ? { ...request, ...data }
+            : request
+        )
+      )
+
+      setSelectedRequest((current) =>
+        current?.id === requestId
+          ? { ...current, ...data }
+          : current
+      )
+
+      setNotice(`Request ${newStatus} successfully.`)
+    }
+
+    setUpdatingId(null)
+  }
+
+  // Admin logout
+  const handleLogout = async () => {
+    setLoggingOut(true)
+    setError('')
+
+    const { error: logoutError } = await supabase.auth.signOut()
+
+    if (logoutError) {
+      setError(logoutError.message)
+      setLoggingOut(false)
+      return
+    }
+
+    navigate('/admin/login', { replace: true })
+  }
+
+  // Format date
+  const formatDate = (date) => {
+    if (!date) return 'Date unavailable'
+
+    return new Date(date).toLocaleString('en-NG', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })
+  }
+
+  const closeSidebar = () => {
+    setSidebarOpen(false)
+  }
+
+  // Close modal and sidebar with Escape
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setSelectedRequest(null)
+        setSidebarOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
+
+  return (
+    <div className="admin-dashboard" data-admin-theme={theme}>
+
+      {/* Mobile sidebar overlay */}
+      <div
+        className={`admin-sidebar-overlay ${sidebarOpen ? 'active' : ''}`}
+        onClick={closeSidebar}
+        aria-hidden="true"
+      />
+
+      {/* Sidebar */}
+      <aside className={`admin-sidebar ${sidebarOpen ? 'active' : ''}`}>
+
+        <div className="admin-sidebar-brand">
+          <div className="admin-brand-logo">N</div>
+
+          <div>
+            <h2>NEXORA</h2>
+            <span>ADMIN PORTAL</span>
+          </div>
+        </div>
+
+        <div className="admin-sidebar-label">
+          WORKSPACE
+        </div>
+
+        <button
+          type="button"
+          className="admin-sidebar-link active"
+          onClick={closeSidebar}
+        >
+          <FiFileText />
+          <span>Customer Requests</span>
+        </button>
+
+        <div className="admin-sidebar-bottom">
+
+          <div className="admin-profile">
+            <div className="admin-profile-avatar">A</div>
+
+            <div>
+              <strong>Administrator</strong>
+              <span>Admin account</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="admin-logout"
+            onClick={handleLogout}
+            disabled={loggingOut}
+          >
+            <FiLogOut />
+            <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
+          </button>
+
+        </div>
+      </aside>
+
+      {/* Main dashboard */}
+      <main className="admin-main">
+
+        {/* Topbar */}
+        <header className="admin-topbar">
+
+          <div className="admin-heading-left">
+
+            <button
+              type="button"
+              className="admin-mobile-toggle"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label="Toggle sidebar"
+              aria-expanded={sidebarOpen}
+            >
+              {sidebarOpen ? <FiX /> : <FiMenu />}
+            </button>
+
+            <div>
+              <h1>Customer Requests</h1>
+              <p>Manage and review customer service requests.</p>
+            </div>
+
+          </div>
+
+          <div className="admin-topbar-actions">
+
+            {/* Theme toggle */}
+            <button
+              type="button"
+              className="admin-theme-toggle"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            >
+              {theme === 'light' ? <FiMoon /> : <FiSun />}
+              <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+            </button>
+
+            {/* Refresh */}
+            <button
+              type="button"
+              className="admin-refresh-button"
+              onClick={fetchRequests}
+              disabled={loading}
+            >
+              <FiRefreshCw className={loading ? 'spinning' : ''} />
+              <span>Refresh</span>
+            </button>
+
+          </div>
+
+        </header>
+
+        {/* Notifications */}
+        {error && (
+          <div className="admin-alert error">
+            <FiAlertCircle />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {notice && (
+          <div className="admin-alert success">
+            <FiCheckCircle />
+            <span>{notice}</span>
+          </div>
+        )}
+
+        {/* Statistics */}
+        <section className="admin-stats">
+
+          <div className="admin-stat-card">
+            <div className="admin-stat-icon total"><FiFileText /></div>
+            <div>
+              <span>Total requests</span>
+              <h2>{counts.total}</h2>
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <div className="admin-stat-icon pending"><FiClock /></div>
+            <div>
+              <span>Pending</span>
+              <h2>{counts.pending}</h2>
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <div className="admin-stat-icon approved"><FiCheck /></div>
+            <div>
+              <span>Approved</span>
+              <h2>{counts.approved}</h2>
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <div className="admin-stat-icon rejected"><FiX /></div>
+            <div>
+              <span>Rejected</span>
+              <h2>{counts.rejected}</h2>
+            </div>
+          </div>
+
+        </section>
+
+        {/* Requests panel */}
+        <section className="admin-requests-panel">
+
+          <div className="admin-panel-heading">
+
+            <div>
+              <h2>All Requests</h2>
+              <p>Review customer submissions and update their status.</p>
+            </div>
+
+            <span className="admin-result-count">
+              {filteredRequests.length} results
+            </span>
+
+          </div>
+
+          {/* Search and filter */}
+          <div className="admin-toolbar">
+
+            <div className="admin-search">
+              <FiSearch />
+              <input
+                type="search"
+                placeholder="Search code, name or email..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </div>
+
+            <div className="admin-filter">
+              <select
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+                aria-label="Filter requests by status"
+              >
+                <option value="all">All requests</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <FiChevronDown />
+            </div>
+
+          </div>
+
+          {/* Request list */}
+          {loading ? (
+            <div className="admin-empty-state">
+              <FiRefreshCw className="spinning" />
+              <p>Loading requests...</p>
+            </div>
+          ) : filteredRequests.length === 0 ? (
+            <div className="admin-empty-state">
+              <FiFileText />
+              <h3>No requests found</h3>
+              <p>There are no requests matching your search.</p>
+            </div>
+          ) : (
+            <div className="admin-table-wrap">
+
+              <table className="admin-requests-table">
+                <thead>
+                  <tr>
+                    <th>Request code</th>
+                    <th>Customer</th>
+                    <th>Service</th>
+                    <th>Date submitted</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {filteredRequests.map((request) => (
+                    <tr key={request.id}>
+                      <td className="request-code">
+                        {request.request_code || 'N/A'}
+                      </td>
+
+                      <td>
+                        <strong>{request.name || 'Unknown'}</strong>
+                        <small>{request.email || 'No email'}</small>
+                      </td>
+
+                      <td>{request.service || 'N/A'}</td>
+                      <td>{formatDate(request.created_at)}</td>
+
+                      <td>
+                        <span className={`request-status ${request.status}`}>
+                          {request.status || 'pending'}
+                        </span>
+                      </td>
+
+                      <td>
+                        <button
+                          type="button"
+                          className="admin-view-button"
+                          onClick={() => setSelectedRequest(request)}
+                        >
+                          <FiEye />
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+            </div>
+          )}
+
+        </section>
+
+      </main>
+
+      {/* Request details modal */}
+      {selectedRequest && (
+        <div
+          className="admin-modal-overlay"
+          onClick={() => setSelectedRequest(null)}
+        >
+          <section
+            className="admin-request-modal"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="request-modal-title"
+          >
+
+            <div className="admin-modal-heading">
+              <div>
+                <span>REQUEST DETAILS</span>
+                <h2 id="request-modal-title">
+                  {selectedRequest.request_code}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                className="admin-modal-close"
+                onClick={() => setSelectedRequest(null)}
+                aria-label="Close request details"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            <div className="admin-modal-details">
+
+              <div className="admin-detail-item">
+                <FiUser />
+                <div>
+                  <span>Customer name</span>
+                  <strong>{selectedRequest.name || 'N/A'}</strong>
+                </div>
+              </div>
+
+              <div className="admin-detail-item">
+                <FiMail />
+                <div>
+                  <span>Email address</span>
+                  <strong>{selectedRequest.email || 'N/A'}</strong>
+                </div>
+              </div>
+
+              <div className="admin-detail-item">
+                <FiFileText />
+                <div>
+                  <span>Service requested</span>
+                  <strong>{selectedRequest.service || 'N/A'}</strong>
+                </div>
+              </div>
+
+              <div className="admin-detail-item">
+                <FiCalendar />
+                <div>
+                  <span>Date submitted</span>
+                  <strong>{formatDate(selectedRequest.created_at)}</strong>
+                </div>
+              </div>
+
+            </div>
+
+            <div className="admin-message-box">
+              <span>CUSTOMER MESSAGE</span>
+              <p>{selectedRequest.message || 'No message provided.'}</p>
+            </div>
+
+            <div className="admin-modal-status">
+              <span>Current status</span>
+              <span className={`request-status ${selectedRequest.status}`}>
+                {selectedRequest.status || 'pending'}
+              </span>
+            </div>
+
+            <div className="admin-modal-actions">
+
+              <button
+                type="button"
+                className="admin-reject-button"
+                disabled={
+                  updatingId === selectedRequest.id ||
+                  selectedRequest.status === 'rejected'
+                }
+                onClick={() => updateStatus(selectedRequest.id, 'rejected')}
+              >
+                <FiX />
+                Reject
+              </button>
+
+              <button
+                type="button"
+                className="admin-approve-button"
+                disabled={
+                  updatingId === selectedRequest.id ||
+                  selectedRequest.status === 'approved'
+                }
+                onClick={() => updateStatus(selectedRequest.id, 'approved')}
+              >
+                <FiCheck />
+                {updatingId === selectedRequest.id ? 'Updating...' : 'Approve'}
+              </button>
+
+            </div>
+
+          </section>
+        </div>
+      )}
+
+    </div>
+  )
+}
+
+export default AdminDashboard
