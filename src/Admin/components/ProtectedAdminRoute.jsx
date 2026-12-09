@@ -8,117 +8,134 @@ function ProtectedAdminRoute() {
   const [isAdmin, setIsAdmin] = useState(false)
 
   useEffect(() => {
-    let mounted = true
+    let active = true
+    let latestCheck = 0
 
-    // Verify that the authenticated user is an admin
-    const checkAdmin = async (userId) => {
+    // Verify administrator using the authenticated user's ID
+    const verifyAdmin = async (userId) => {
+      const checkId = ++latestCheck
+
       if (!userId) {
-        if (mounted) {
+        if (active && checkId === latestCheck) {
           setIsAdmin(false)
           setLoading(false)
         }
         return
       }
 
-      const { data, error } = await supabase
-        .from('admin_users')
-        .select('id')
-        .eq('id', userId)
-        .maybeSingle()
+      try {
+        const { data, error } = await supabase
+          .from('admin_users')
+          .select('id')
+          .eq('id', userId)
+          .maybeSingle()
 
-      if (!mounted) return
+        if (error) throw error
 
-      if (error || !data) {
-        setIsAdmin(false)
-      } else {
-        setIsAdmin(true)
+        if (active && checkId === latestCheck) {
+          setIsAdmin(!!data)
+          setLoading(false)
+        }
+      } catch (error) {
+        console.error('Admin verification failed:', error)
+
+        if (active && checkId === latestCheck) {
+          setIsAdmin(false)
+          setLoading(false)
+        }
       }
-
-      setLoading(false)
     }
 
-    // Check existing login session
-    const verifySession = async () => {
-      const { data, error } = await supabase.auth.getSession()
+    // Check the existing authentication session
+    const checkSession = async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession()
 
-      if (!mounted) return
+        if (error) throw error
+        if (!active) return
 
-      if (error || !data.session) {
-        setIsAdmin(false)
-        setLoading(false)
-        return
+        await verifyAdmin(data.session?.user?.id || null)
+      } catch (error) {
+        console.error('Session verification failed:', error)
+
+        if (active) {
+          latestCheck++
+          setIsAdmin(false)
+          setLoading(false)
+        }
       }
-
-      await checkAdmin(data.session.user.id)
     }
 
-    verifySession()
+    checkSession()
 
     // Listen for authentication changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!mounted) return
+      if (!active) return
 
       if (event === 'SIGNED_OUT' || !session) {
+        latestCheck++
         setIsAdmin(false)
         setLoading(false)
         return
       }
 
-      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+      if (
+        event === 'SIGNED_IN' ||
+        event === 'TOKEN_REFRESHED' ||
+        event === 'USER_UPDATED'
+      ) {
         setLoading(true)
 
-        // Defer the database query until the auth callback completes
-        Promise.resolve().then(() => {
-          if (mounted) {
-            checkAdmin(session.user.id)
+        // Run verification after the auth callback completes
+        setTimeout(() => {
+          if (active) {
+            verifyAdmin(session.user.id)
           }
-        })
+        }, 0)
       }
     })
 
     return () => {
-      mounted = false
+      active = false
+      latestCheck++
       subscription.unsubscribe()
     }
   }, [])
 
-  // Display verification screen
+  // Show loading while checking access
   if (loading) {
     return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'column',
-          gap: '14px',
-          background: '#f8f8f6',
-          color: '#111111',
-          fontFamily: 'Arial, sans-serif',
-        }}
-      >
-        <div
-          style={{
-            width: '35px',
-            height: '35px',
-            border: '3px solid #e5e7eb',
-            borderTopColor: '#2563eb',
-            borderRadius: '50%',
-            animation: 'adminSpin 0.8s linear infinite',
-          }}
-        />
-
+      <div className="admin-verification">
+        <div className="admin-verification-spinner" />
         <p>Verifying admin access...</p>
 
         <style>
           {`
+            .admin-verification {
+              min-height: 100vh;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 14px;
+              background: #f8f8f6;
+              color: #111;
+              font-family: Arial, sans-serif;
+            }
+
+            .admin-verification-spinner {
+              width: 36px;
+              height: 36px;
+              border: 3px solid #e5e7eb;
+              border-top-color: #2563eb;
+              border-radius: 50%;
+              animation: adminSpin 0.8s linear infinite;
+            }
+
             @keyframes adminSpin {
-              to {
-                transform: rotate(360deg);
-              }
+              to { transform: rotate(360deg); }
             }
           `}
         </style>
@@ -126,12 +143,12 @@ function ProtectedAdminRoute() {
     )
   }
 
-  // Redirect unauthorized users
+  // Redirect anyone who is not an authorized admin
   if (!isAdmin) {
     return <Navigate to="/admin/login" replace />
   }
 
-  // Authorized administrators can access protected pages
+  // Allow authorized administrators
   return <Outlet />
 }
 
