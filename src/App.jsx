@@ -9,7 +9,7 @@ import About from './pages/About'
 import Services from './pages/Services'
 import Contact from './pages/Contact'
 import TrackRequest from './pages/TrackRequest'
-import Privacy from './Pages/Privacy'
+import Privacy from './pages/Privacy'
 
 import ProtectedAdminRoute from './Admin/components/ProtectedAdminRoute'
 import AdminLogin from './Admin/pages/AdminLogin'
