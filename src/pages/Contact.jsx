@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -11,6 +11,9 @@ import {
   Loader2,
   Copy,
   Check,
+  Upload,
+  FileText,
+  X,
 } from 'lucide-react'
 
 import emailjs from '@emailjs/browser'
@@ -19,6 +22,8 @@ import { supabase } from '../lib/supabase'
 import '../styles/Contact.css'
 
 export default function Contact() {
+  const fileInputRef = useRef(null)
+
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -26,6 +31,7 @@ export default function Contact() {
     message: '',
   })
 
+  const [cvFile, setCvFile] = useState(null)
   const [submitted, setSubmitted] = useState(false)
   const [requestCode, setRequestCode] = useState('')
   const [copied, setCopied] = useState(false)
@@ -39,6 +45,43 @@ export default function Contact() {
     }))
 
     setErrorMessage('')
+  }
+
+  function handleCvChange(e) {
+    const file = e.target.files?.[0]
+
+    if (!file) return
+
+    const allowedTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ]
+
+    if (!allowedTypes.includes(file.type)) {
+      setErrorMessage('Please upload your CV as PDF, DOC or DOCX.')
+      e.target.value = ''
+      setCvFile(null)
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMessage('Your CV must not be larger than 5MB.')
+      e.target.value = ''
+      setCvFile(null)
+      return
+    }
+
+    setCvFile(file)
+    setErrorMessage('')
+  }
+
+  function removeCv() {
+    setCvFile(null)
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
   }
 
   async function handleSubmit(e) {
@@ -63,8 +106,32 @@ export default function Contact() {
       10000 + Math.random() * 90000
     )}`
 
+    let uploadedCvPath = null
+
     try {
-      // STEP 1: SAVE REQUEST TO SUPABASE
+      // STEP 1: UPLOAD CV IF ONE WAS SELECTED
+
+      if (cvFile) {
+        const safeFileName = cvFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+
+        uploadedCvPath = `${generatedCode}/${Date.now()}-${safeFileName}`
+
+        const { error: uploadError } = await supabase.storage
+          .from('application-cvs')
+          .upload(uploadedCvPath, cvFile, {
+            cacheControl: '3600',
+            upsert: false,
+            contentType: cvFile.type,
+          })
+
+        if (uploadError) {
+          throw new Error(
+            uploadError.message || 'Unable to upload your CV.'
+          )
+        }
+      }
+
+      // STEP 2: SAVE REQUEST TO SUPABASE
 
       const { data, error } = await supabase
         .from('requests')
@@ -74,6 +141,7 @@ export default function Contact() {
           email,
           service: project,
           message,
+          cv_path: uploadedCvPath,
           status: 'pending',
         })
         .select('request_code')
@@ -84,8 +152,7 @@ export default function Contact() {
         throw new Error(error.message || 'Unable to save your request.')
       }
 
-      // STEP 2: SHOW SUCCESS IMMEDIATELY
-      // EmailJS must not prevent a successfully saved request.
+      // STEP 3: SHOW SUCCESS
 
       const savedCode = data?.request_code || generatedCode
 
@@ -99,7 +166,13 @@ export default function Contact() {
         message: '',
       })
 
-      // STEP 3: SEND EMAIL IN THE BACKGROUND
+      setCvFile(null)
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+
+      // STEP 4: SEND EMAIL IN THE BACKGROUND
 
       emailjs.send(
         'service_kbgi6vp',
@@ -110,6 +183,8 @@ export default function Contact() {
           project,
           message,
           request_code: savedCode,
+          cv_file_name: cvFile?.name || 'No CV attached',
+          cv_path: uploadedCvPath || 'No CV attached',
         },
         'HWTuHh2I-qe3UmkYi'
       ).then(() => {
@@ -120,6 +195,18 @@ export default function Contact() {
 
     } catch (error) {
       console.error('Request submission failed:', error)
+
+      // REMOVE THE UPLOADED CV IF THE REQUEST WAS NOT SAVED
+
+      if (uploadedCvPath) {
+        const { error: removeError } = await supabase.storage
+          .from('application-cvs')
+          .remove([uploadedCvPath])
+
+        if (removeError) {
+          console.error('CV cleanup failed:', removeError)
+        }
+      }
 
       setErrorMessage(
         error.message || 'We could not save your request. Please try again.'
@@ -148,6 +235,11 @@ export default function Contact() {
     setRequestCode('')
     setCopied(false)
     setErrorMessage('')
+    setCvFile(null)
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
   }
 
   return (
@@ -210,13 +302,13 @@ export default function Contact() {
                 </div>
               </a>
 
-              <a href="tel:+2340000000000" className="contact-detail">
+              <a href="tel:+2349011587408" className="contact-detail">
                 <div className="contact-icon">
                   <Phone size={18} />
                 </div>
                 <div>
                   <span>Phone</span>
-                  <strong>+234 000 000 0000</strong>
+                  <strong>+234 901 158 7408</strong>
                 </div>
               </a>
 
@@ -365,6 +457,55 @@ export default function Contact() {
                     <option value="Digital Product">Digital Product</option>
                     <option value="General Inquiry">General Inquiry</option>
                   </select>
+                </div>
+
+                {/* CV UPLOAD */}
+
+                <div className="form-group">
+                  <label htmlFor="cv-upload">Attach your CV (Optional)</label>
+
+                  <div className="cv-upload-box">
+                    <input
+                      ref={fileInputRef}
+                      id="cv-upload"
+                      type="file"
+                      accept=".pdf,.doc,.docx"
+                      onChange={handleCvChange}
+                      disabled={loading}
+                    />
+
+                    <label
+                      htmlFor="cv-upload"
+                      className="cv-upload-label"
+                    >
+                      <Upload size={25} />
+
+                      <span>
+                        Click to upload your CV
+                      </span>
+
+                      <small>
+                        PDF, DOC or DOCX — Maximum 5MB
+                      </small>
+                    </label>
+                  </div>
+
+                  {cvFile && (
+                    <div className="selected-cv">
+                      <FileText size={19} />
+
+                      <span>{cvFile.name}</span>
+
+                      <button
+                        type="button"
+                        onClick={removeCv}
+                        disabled={loading}
+                        aria-label="Remove CV"
+                      >
+                        <X size={17} />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="form-group">

@@ -20,6 +20,7 @@ import {
   FiCheckCircle,
   FiSun,
   FiMoon,
+  FiDownload,
 } from 'react-icons/fi'
 
 import { supabase } from '../../lib/supabase'
@@ -42,6 +43,11 @@ function AdminDashboard() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
+  // CV preview states
+  const [cvUrl, setCvUrl] = useState('')
+  const [cvLoading, setCvLoading] = useState(false)
+  const [cvError, setCvError] = useState('')
+
   // Theme preference
   const [theme, setTheme] = useState(() => {
     try {
@@ -63,7 +69,9 @@ function AdminDashboard() {
   }, [theme])
 
   const toggleTheme = () => {
-    setTheme((current) => current === 'light' ? 'dark' : 'light')
+    setTheme((current) =>
+      current === 'light' ? 'dark' : 'light'
+    )
   }
 
   // Fetch customer requests
@@ -112,10 +120,42 @@ function AdminDashboard() {
   // Dashboard statistics
   const counts = useMemo(() => ({
     total: requests.length,
-    pending: requests.filter((item) => item.status === 'pending').length,
-    approved: requests.filter((item) => item.status === 'approved').length,
-    rejected: requests.filter((item) => item.status === 'rejected').length,
+    pending: requests.filter(
+      (item) => item.status === 'pending'
+    ).length,
+    approved: requests.filter(
+      (item) => item.status === 'approved'
+    ).length,
+    rejected: requests.filter(
+      (item) => item.status === 'rejected'
+    ).length,
   }), [requests])
+
+  // Open request details and securely load attached CV
+  const openRequest = async (request) => {
+    setSelectedRequest(request)
+    setCvUrl('')
+    setCvError('')
+
+    if (!request.cv_path) {
+      setCvLoading(false)
+      return
+    }
+
+    setCvLoading(true)
+
+    const { data, error: storageError } = await supabase.storage
+      .from('application-cvs')
+      .createSignedUrl(request.cv_path, 3600)
+
+    if (storageError) {
+      setCvError(storageError.message)
+    } else {
+      setCvUrl(data.signedUrl)
+    }
+
+    setCvLoading(false)
+  }
 
   // Update request status
   const updateStatus = async (requestId, newStatus) => {
@@ -179,6 +219,7 @@ function AdminDashboard() {
     })
   }
 
+  // Close sidebar
   const closeSidebar = () => {
     setSidebarOpen(false)
   }
@@ -189,6 +230,7 @@ function AdminDashboard() {
       if (event.key === 'Escape') {
         setSelectedRequest(null)
         setSidebarOpen(false)
+        setCvUrl('')
       }
     }
 
@@ -211,9 +253,10 @@ function AdminDashboard() {
 
       {/* Sidebar */}
       <aside className={`admin-sidebar ${sidebarOpen ? 'active' : ''}`}>
-<div className="admin-brand-logo">A</div>
-        <div className="admin-sidebar-brand">
 
+        <div className="admin-brand-logo">A</div>
+
+        <div className="admin-sidebar-brand">
           <div>
             <h2>ARVEX</h2>
             <span>ADMIN PORTAL</span>
@@ -251,7 +294,9 @@ function AdminDashboard() {
             disabled={loggingOut}
           >
             <FiLogOut />
-            <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
+            <span>
+              {loggingOut ? 'Signing out...' : 'Sign out'}
+            </span>
           </button>
 
         </div>
@@ -277,7 +322,9 @@ function AdminDashboard() {
 
             <div>
               <h1>Customer Requests</h1>
-              <p>Manage and review customer service requests.</p>
+              <p>
+                Manage and review customer service requests and CV submissions.
+              </p>
             </div>
 
           </div>
@@ -293,7 +340,9 @@ function AdminDashboard() {
               title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
             >
               {theme === 'light' ? <FiMoon /> : <FiSun />}
-              <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+              <span>
+                {theme === 'light' ? 'Dark mode' : 'Light mode'}
+              </span>
             </button>
 
             {/* Refresh */}
@@ -330,7 +379,9 @@ function AdminDashboard() {
         <section className="admin-stats">
 
           <div className="admin-stat-card">
-            <div className="admin-stat-icon total"><FiFileText /></div>
+            <div className="admin-stat-icon total">
+              <FiFileText />
+            </div>
             <div>
               <span>Total requests</span>
               <h2>{counts.total}</h2>
@@ -338,7 +389,9 @@ function AdminDashboard() {
           </div>
 
           <div className="admin-stat-card">
-            <div className="admin-stat-icon pending"><FiClock /></div>
+            <div className="admin-stat-icon pending">
+              <FiClock />
+            </div>
             <div>
               <span>Pending</span>
               <h2>{counts.pending}</h2>
@@ -346,7 +399,9 @@ function AdminDashboard() {
           </div>
 
           <div className="admin-stat-card">
-            <div className="admin-stat-icon approved"><FiCheck /></div>
+            <div className="admin-stat-icon approved">
+              <FiCheck />
+            </div>
             <div>
               <span>Approved</span>
               <h2>{counts.approved}</h2>
@@ -354,7 +409,9 @@ function AdminDashboard() {
           </div>
 
           <div className="admin-stat-card">
-            <div className="admin-stat-icon rejected"><FiX /></div>
+            <div className="admin-stat-icon rejected">
+              <FiX />
+            </div>
             <div>
               <span>Rejected</span>
               <h2>{counts.rejected}</h2>
@@ -370,7 +427,9 @@ function AdminDashboard() {
 
             <div>
               <h2>All Requests</h2>
-              <p>Review customer submissions and update their status.</p>
+              <p>
+                Review customer submissions, attached CVs and update their status.
+              </p>
             </div>
 
             <span className="admin-result-count">
@@ -418,18 +477,22 @@ function AdminDashboard() {
             <div className="admin-empty-state">
               <FiFileText />
               <h3>No requests found</h3>
-              <p>There are no requests matching your search.</p>
+              <p>
+                There are no requests matching your search.
+              </p>
             </div>
           ) : (
             <div className="admin-table-wrap">
 
               <table className="admin-requests-table">
+
                 <thead>
                   <tr>
                     <th>Request code</th>
                     <th>Customer</th>
                     <th>Service</th>
                     <th>Date submitted</th>
+                    <th>CV</th>
                     <th>Status</th>
                     <th>Action</th>
                   </tr>
@@ -438,20 +501,45 @@ function AdminDashboard() {
                 <tbody>
                   {filteredRequests.map((request) => (
                     <tr key={request.id}>
+
                       <td className="request-code">
                         {request.request_code || 'N/A'}
                       </td>
 
                       <td>
-                        <strong>{request.name || 'Unknown'}</strong>
-                        <small>{request.email || 'No email'}</small>
+                        <strong>
+                          {request.name || 'Unknown'}
+                        </strong>
+                        <small>
+                          {request.email || 'No email'}
+                        </small>
                       </td>
 
-                      <td>{request.service || 'N/A'}</td>
-                      <td>{formatDate(request.created_at)}</td>
+                      <td>
+                        {request.service || 'N/A'}
+                      </td>
 
                       <td>
-                        <span className={`request-status ${request.status}`}>
+                        {formatDate(request.created_at)}
+                      </td>
+
+                      {/* CV attachment status */}
+                      <td>
+                        {request.cv_path ? (
+                          <span className="request-status approved">
+                            CV Attached
+                          </span>
+                        ) : (
+                          <span className="request-status">
+                            No CV
+                          </span>
+                        )}
+                      </td>
+
+                      <td>
+                        <span
+                          className={`request-status ${request.status || 'pending'}`}
+                        >
                           {request.status || 'pending'}
                         </span>
                       </td>
@@ -460,15 +548,17 @@ function AdminDashboard() {
                         <button
                           type="button"
                           className="admin-view-button"
-                          onClick={() => setSelectedRequest(request)}
+                          onClick={() => openRequest(request)}
                         >
                           <FiEye />
                           View
                         </button>
                       </td>
+
                     </tr>
                   ))}
                 </tbody>
+
               </table>
 
             </div>
@@ -482,7 +572,11 @@ function AdminDashboard() {
       {selectedRequest && (
         <div
           className="admin-modal-overlay"
-          onClick={() => setSelectedRequest(null)}
+          onClick={() => {
+            setSelectedRequest(null)
+            setCvUrl('')
+            setCvError('')
+          }}
         >
           <section
             className="admin-request-modal"
@@ -492,31 +586,41 @@ function AdminDashboard() {
             aria-labelledby="request-modal-title"
           >
 
+            {/* Modal heading */}
             <div className="admin-modal-heading">
+
               <div>
                 <span>REQUEST DETAILS</span>
                 <h2 id="request-modal-title">
-                  {selectedRequest.request_code}
+                  {selectedRequest.request_code || 'Request details'}
                 </h2>
               </div>
 
               <button
                 type="button"
                 className="admin-modal-close"
-                onClick={() => setSelectedRequest(null)}
+                onClick={() => {
+                  setSelectedRequest(null)
+                  setCvUrl('')
+                  setCvError('')
+                }}
                 aria-label="Close request details"
               >
                 <FiX />
               </button>
+
             </div>
 
+            {/* Customer details */}
             <div className="admin-modal-details">
 
               <div className="admin-detail-item">
                 <FiUser />
                 <div>
                   <span>Customer name</span>
-                  <strong>{selectedRequest.name || 'N/A'}</strong>
+                  <strong>
+                    {selectedRequest.name || 'N/A'}
+                  </strong>
                 </div>
               </div>
 
@@ -524,7 +628,9 @@ function AdminDashboard() {
                 <FiMail />
                 <div>
                   <span>Email address</span>
-                  <strong>{selectedRequest.email || 'N/A'}</strong>
+                  <strong>
+                    {selectedRequest.email || 'N/A'}
+                  </strong>
                 </div>
               </div>
 
@@ -532,7 +638,9 @@ function AdminDashboard() {
                 <FiFileText />
                 <div>
                   <span>Service requested</span>
-                  <strong>{selectedRequest.service || 'N/A'}</strong>
+                  <strong>
+                    {selectedRequest.service || 'N/A'}
+                  </strong>
                 </div>
               </div>
 
@@ -540,24 +648,113 @@ function AdminDashboard() {
                 <FiCalendar />
                 <div>
                   <span>Date submitted</span>
-                  <strong>{formatDate(selectedRequest.created_at)}</strong>
+                  <strong>
+                    {formatDate(selectedRequest.created_at)}
+                  </strong>
                 </div>
               </div>
 
             </div>
 
+            {/* Customer message */}
             <div className="admin-message-box">
               <span>CUSTOMER MESSAGE</span>
-              <p>{selectedRequest.message || 'No message provided.'}</p>
+              <p>
+                {selectedRequest.message || 'No message provided.'}
+              </p>
             </div>
 
+            {/* CV preview section */}
+            <div className="admin-cv-section">
+
+              <div className="admin-cv-heading">
+
+                <div>
+                  <FiFileText />
+                  <strong>Applicant CV</strong>
+                </div>
+
+                {cvUrl && (
+                  <a
+                    href={cvUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download
+                    className="admin-cv-download"
+                  >
+                    <FiDownload />
+                    Download CV
+                  </a>
+                )}
+
+              </div>
+
+              {!selectedRequest.cv_path ? (
+                <div className="admin-cv-empty">
+                  <FiFileText />
+                  <p>
+                    No CV was attached to this submission.
+                  </p>
+                </div>
+              ) : cvLoading ? (
+                <div className="admin-cv-loading">
+                  <FiRefreshCw className="spinning" />
+                  <p>Loading applicant CV...</p>
+                </div>
+              ) : cvError ? (
+                <div className="admin-cv-error">
+                  <FiAlertCircle />
+                  <p>{cvError}</p>
+                </div>
+              ) : cvUrl ? (
+                selectedRequest.cv_path.toLowerCase().endsWith('.pdf') ? (
+                  <iframe
+                    src={cvUrl}
+                    title="Applicant CV Preview"
+                    className="admin-cv-preview"
+                  />
+                ) : (
+                  <div className="admin-cv-document">
+                    <FiFileText />
+
+                    <h3>CV document ready</h3>
+
+                    <p>
+                      This file format cannot be previewed directly
+                      inside the dashboard. Download it to read the CV.
+                    </p>
+
+                    <a
+                      href={cvUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                    >
+                      <FiDownload />
+                      Download and read CV
+                    </a>
+                  </div>
+                )
+              ) : (
+                <div className="admin-cv-error">
+                  <p>Unable to load the applicant's CV.</p>
+                </div>
+              )}
+
+            </div>
+
+            {/* Current status */}
             <div className="admin-modal-status">
               <span>Current status</span>
-              <span className={`request-status ${selectedRequest.status}`}>
+
+              <span
+                className={`request-status ${selectedRequest.status || 'pending'}`}
+              >
                 {selectedRequest.status || 'pending'}
               </span>
             </div>
 
+            {/* Approve and reject */}
             <div className="admin-modal-actions">
 
               <button
@@ -567,7 +764,9 @@ function AdminDashboard() {
                   updatingId === selectedRequest.id ||
                   selectedRequest.status === 'rejected'
                 }
-                onClick={() => updateStatus(selectedRequest.id, 'rejected')}
+                onClick={() =>
+                  updateStatus(selectedRequest.id, 'rejected')
+                }
               >
                 <FiX />
                 Reject
@@ -580,10 +779,14 @@ function AdminDashboard() {
                   updatingId === selectedRequest.id ||
                   selectedRequest.status === 'approved'
                 }
-                onClick={() => updateStatus(selectedRequest.id, 'approved')}
+                onClick={() =>
+                  updateStatus(selectedRequest.id, 'approved')
+                }
               >
                 <FiCheck />
-                {updatingId === selectedRequest.id ? 'Updating...' : 'Approve'}
+                {updatingId === selectedRequest.id
+                  ? 'Updating...'
+                  : 'Approve'}
               </button>
 
             </div>
