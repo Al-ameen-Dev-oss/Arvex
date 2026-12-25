@@ -835,3 +835,47 @@
   padding: 5px;
 }
 
+
+.cv-upload-description {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  opacity: 0.75;
+  margin: -5px 0 12px;
+}
+
+.contact-privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  margin: 18px 0;
+  border: 1px solid var(--border-color, rgba(128, 128, 128, 0.25));
+  border-radius: 10px;
+  background: var(--card-background, rgba(128, 128, 128, 0.05));
+}
+
+.contact-privacy-note > svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  opacity: 0.8;
+}
+
+.contact-privacy-note p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  opacity: 0.85;
+}
+
+.contact-privacy-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.form-required-note {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+

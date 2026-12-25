@@ -1,0 +1,143 @@
+
+.privacy-page {
+  min-height: 100vh;
+  color: var(--text-color, inherit);
+}
+
+.privacy-hero {
+  padding: 110px 0 75px;
+  background: var(--background-secondary, transparent);
+}
+
+.privacy-hero .container,
+.privacy-content-section .container {
+  width: min(100% - 40px, 900px);
+  margin: 0 auto;
+}
+
+.privacy-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 45px;
+  text-decoration: none;
+  color: inherit;
+  opacity: 0.75;
+  font-size: 0.9rem;
+}
+
+.privacy-back:hover {
+  opacity: 1;
+}
+
+.privacy-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 25px;
+  border: 1px solid var(--border-color, rgba(128,128,128,.25));
+  border-radius: 14px;
+}
+
+.privacy-hero h1 {
+  margin: 14px 0;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.1;
+}
+
+.privacy-hero p {
+  max-width: 620px;
+  line-height: 1.8;
+  opacity: 0.75;
+}
+
+.privacy-hero small {
+  display: block;
+  margin-top: 20px;
+  opacity: 0.6;
+}
+
+.privacy-content-section {
+  padding: 70px 0 100px;
+}
+
+.privacy-content {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.privacy-content section {
+  margin-bottom: 42px;
+}
+
+.privacy-content h2 {
+  margin-bottom: 14px;
+  font-size: 1.25rem;
+}
+
+.privacy-content p,
+.privacy-content li {
+  font-size: 0.96rem;
+  line-height: 1.9;
+  opacity: 0.78;
+}
+
+.privacy-content ul {
+  padding-left: 22px;
+  margin: 12px 0;
+}
+
+.privacy-content li {
+  padding-left: 5px;
+  margin-bottom: 5px;
+}
+
+.privacy-contact-box {
+  padding: 25px;
+  border: 1px solid var(--border-color, rgba(128,128,128,.25));
+  border-radius: 14px;
+  background: var(--card-background, rgba(128,128,128,.04));
+}
+
+.privacy-contact-box a {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.privacy-footer {
+  padding-top: 25px;
+  border-top: 1px solid var(--border-color, rgba(128,128,128,.2));
+}
+
+.privacy-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .privacy-hero {
+    padding: 85px 0 55px;
+  }
+
+  .privacy-content-section {
+    padding: 45px 0 70px;
+  }
+
+  .privacy-content h2 {
+    font-size: 1.1rem;
+  }
+
+  .privacy-content p,
+  .privacy-content li {
+    font-size: 0.9rem;
+  }
+}
