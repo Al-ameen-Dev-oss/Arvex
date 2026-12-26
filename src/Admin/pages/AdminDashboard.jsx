@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import emailjs from '@emailjs/browser'
 
 import {
   FiSearch,
@@ -25,6 +26,11 @@ import {
 
 import { supabase } from '../../lib/supabase'
 import '../styles/AdminDashboard.css'
+
+// EmailJS configuration
+const EMAILJS_SERVICE_ID = 'service_kbgi6vp'
+const EMAILJS_TEMPLATE_ID = 'template_7t02vrj'
+const EMAILJS_PUBLIC_KEY = 'HWTuHh2I-qe3UmkYi'
 
 function AdminDashboard() {
   const navigate = useNavigate()
@@ -157,12 +163,32 @@ function AdminDashboard() {
     setCvLoading(false)
   }
 
-  // Update request status
+  // Update request status and notify applicant by email
   const updateStatus = async (requestId, newStatus) => {
     setUpdatingId(requestId)
     setError('')
     setNotice('')
 
+    const request = requests.find(
+      (item) => item.id === requestId
+    )
+
+    if (!request) {
+      setError('Request could not be found.')
+      setUpdatingId(null)
+      return
+    }
+
+    const previousStatus = request.status
+
+    // Prevent duplicate updates
+    if (previousStatus === newStatus) {
+      setNotice(`Request is already ${newStatus}.`)
+      setUpdatingId(null)
+      return
+    }
+
+    // Update Supabase first
     const { data, error: updateError } = await supabase
       .from('requests')
       .update({ status: newStatus })
@@ -172,22 +198,76 @@ function AdminDashboard() {
 
     if (updateError) {
       setError(updateError.message)
-    } else {
-      setRequests((current) =>
-        current.map((request) =>
-          request.id === requestId
-            ? { ...request, ...data }
-            : request
-        )
+      setUpdatingId(null)
+      return
+    }
+
+    // Update dashboard records
+    setRequests((current) =>
+      current.map((item) =>
+        item.id === requestId
+          ? { ...item, ...data }
+          : item
+      )
+    )
+
+    setSelectedRequest((current) =>
+      current?.id === requestId
+        ? { ...current, ...data }
+        : current
+    )
+
+    // Send email for both approval and rejection
+    try {
+      if (!request.email) {
+        throw new Error('Applicant email address is missing.')
+      }
+
+      const isApproved = newStatus === 'approved'
+
+      const emailMessage = isApproved
+        ? `Good news! Your ARVEX request has been APPROVED.
+
+Your request has been reviewed and approved by our team.
+
+We will contact you shortly with the next steps.
+
+Thank you for choosing ARVEX.`
+        : `Thank you for your interest in ARVEX.
+
+After reviewing your request, we regret to inform you that your request has NOT been approved at this time.
+
+Thank you for considering ARVEX. We appreciate your interest.`
+
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          name: request.name || 'Applicant',
+          email: request.email,
+          project: request.service || 'General Inquiry',
+          message: `REQUEST STATUS: ${newStatus.toUpperCase()}
+
+REQUEST CODE: ${request.request_code || 'N/A'}
+
+SERVICE: ${request.service || 'General Inquiry'}
+
+${emailMessage}`,
+          request_code: request.request_code || '',
+        },
+        EMAILJS_PUBLIC_KEY
       )
 
-      setSelectedRequest((current) =>
-        current?.id === requestId
-          ? { ...current, ...data }
-          : current
+      setNotice(
+        `Request ${newStatus} successfully. Notification email sent to ${request.email}.`
       )
 
-      setNotice(`Request ${newStatus} successfully.`)
+    } catch (emailError) {
+      console.error('Status notification email error:', emailError)
+
+      setNotice(
+        `Request ${newStatus} successfully, but the notification email could not be sent. ${emailError?.text || emailError?.message || 'Please check your EmailJS settings.'}`
+      )
     }
 
     setUpdatingId(null)
@@ -331,7 +411,6 @@ function AdminDashboard() {
 
           <div className="admin-topbar-actions">
 
-            {/* Theme toggle */}
             <button
               type="button"
               className="admin-theme-toggle"
@@ -345,7 +424,6 @@ function AdminDashboard() {
               </span>
             </button>
 
-            {/* Refresh */}
             <button
               type="button"
               className="admin-refresh-button"
@@ -523,7 +601,6 @@ function AdminDashboard() {
                         {formatDate(request.created_at)}
                       </td>
 
-                      {/* CV attachment status */}
                       <td>
                         {request.cv_path ? (
                           <span className="request-status approved">
@@ -769,7 +846,9 @@ function AdminDashboard() {
                 }
               >
                 <FiX />
-                Reject
+                {updatingId === selectedRequest.id
+                  ? 'Updating...'
+                  : 'Reject'}
               </button>
 
               <button

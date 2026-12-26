@@ -137,17 +137,19 @@
   }
 
   .navbar-inner {
-    min-height: 62px;
+    min-height: 54px;
   }
 
   .mobile-actions {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
   }
 
   .menu-button {
     display: flex;
+    width: 36px;
+    height: 36px;
   }
 
   .mobile-menu {
@@ -175,16 +177,16 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    padding: 7px 12px 3px;
+    padding: 3px 10px 2px;
   }
 
   .mobile-link {
     display: block;
-    padding: 11px 13px;
+    padding: 8px 11px;
     color: var(--secondary);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
-    border-radius: 7px;
+    border-radius: 6px;
     transition: background 0.2s ease, color 0.2s ease;
   }
 
@@ -195,37 +197,37 @@
   }
 
   .mobile-cta {
-    margin: 7px 13px 12px;
+    margin: 5px 11px 7px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 11px;
+    padding: 9px;
     border-radius: 7px;
     background: var(--primary);
     color: var(--background);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
   }
 }
 
 @media (max-width: 480px) {
   .navbar-inner {
-    min-height: 56px;
+    min-height: 50px;
   }
 
   .logo {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .mobile-actions {
-    gap: 6px;
+    gap: 5px;
   }
 
   .theme-button,
   .menu-button {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 }
 
