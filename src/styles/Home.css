@@ -4,14 +4,87 @@
 ================================ */
 
 .hero {
+  position: relative;
+  isolation: isolate;
   min-height: calc(100vh - 76px);
   display: flex;
   align-items: center;
   padding: 90px 0 110px;
   overflow: hidden;
+  background: var(--background);
+}
+
+/* Background image */
+.hero::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2200&q=85');
+  background-size: cover;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+  opacity: 0.30;
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+/* Smooth fade into the page background */
+.hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.02) 28%,
+      color-mix(in srgb, var(--background) 25%, transparent) 45%,
+      color-mix(in srgb, var(--background) 78%, transparent) 70%,
+      var(--background) 100%
+    );
+}
+
+/* Light theme */
+[data-theme='light'] .hero::before {
+  opacity: 0.28;
+}
+
+[data-theme='light'] .hero::after {
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.04) 0%,
+      rgba(255, 255, 255, 0.02) 30%,
+      color-mix(in srgb, var(--background) 25%, transparent) 48%,
+      color-mix(in srgb, var(--background) 80%, transparent) 72%,
+      var(--background) 100%
+    );
+}
+
+/* Dark theme */
+[data-theme='dark'] .hero::before {
+  opacity: 0.42;
+  filter: saturate(0.75);
+}
+
+[data-theme='dark'] .hero::after {
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.04) 28%,
+      color-mix(in srgb, var(--background) 30%, transparent) 48%,
+      color-mix(in srgb, var(--background) 82%, transparent) 72%,
+      var(--background) 100%
+    );
 }
 
 .hero-inner {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
@@ -563,6 +636,32 @@
   .hero {
     min-height: auto;
     padding: 55px 0 65px;
+  }
+
+  .hero::before {
+    background-position: center top;
+  }
+
+  .hero::after {
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.04) 0%,
+        color-mix(in srgb, var(--background) 20%, transparent) 38%,
+        color-mix(in srgb, var(--background) 80%, transparent) 70%,
+        var(--background) 100%
+      );
+  }
+
+  [data-theme='dark'] .hero::after {
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.06) 0%,
+        color-mix(in srgb, var(--background) 25%, transparent) 38%,
+        color-mix(in srgb, var(--background) 82%, transparent) 70%,
+        var(--background) 100%
+      );
   }
 
   .hero h1 {

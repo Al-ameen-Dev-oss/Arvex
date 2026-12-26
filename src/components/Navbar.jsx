@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import {
@@ -15,14 +16,14 @@ const navLinks = [
   { name: 'About', path: '/about' },
   { name: 'Services', path: '/services' },
   { name: 'Contact', path: '/contact' },
-  {name: 'Track Request', path: '/track'},
+  { name: 'Track Request', path: '/track' },
 ]
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem('nexora-theme') === 'dark'
+    return localStorage.getItem('arvex-theme') === 'dark'
   })
 
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function Navbar() {
           className="logo"
           onClick={closeMenu}
         >
-         ARVEX<span>.</span>
+          ARVEX<span>.</span>
         </Link>
 
         <nav className="desktop-nav">
@@ -63,9 +64,7 @@ export default function Navbar() {
               key={link.path}
               to={link.path}
               className={({ isActive }) =>
-                isActive
-                  ? 'nav-link active'
-                  : 'nav-link'
+                isActive ? 'nav-link active' : 'nav-link'
               }
             >
               {link.name}
@@ -74,7 +73,6 @@ export default function Navbar() {
         </nav>
 
         <div className="navbar-actions">
-
           <button
             className="theme-button"
             onClick={toggleTheme}
@@ -98,11 +96,9 @@ export default function Navbar() {
             Start a project
             <ArrowUpRight size={16} />
           </Link>
-
         </div>
 
         <div className="mobile-actions">
-
           <button
             className="theme-button"
             onClick={toggleTheme}
@@ -121,7 +117,7 @@ export default function Navbar() {
 
           <button
             className="menu-button"
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => setMenuOpen((current) => !current)}
             aria-label="Toggle navigation"
             aria-expanded={menuOpen}
           >
@@ -131,7 +127,6 @@ export default function Navbar() {
               <Menu size={24} />
             )}
           </button>
-
         </div>
       </div>
 
@@ -143,9 +138,7 @@ export default function Navbar() {
               to={link.path}
               onClick={closeMenu}
               className={({ isActive }) =>
-                isActive
-                  ? 'mobile-link active'
-                  : 'mobile-link'
+                isActive ? 'mobile-link active' : 'mobile-link'
               }
             >
               {link.name}

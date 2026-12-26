@@ -1,14 +1,20 @@
 
+/* ================================
+   NAVBAR
+================================ */
+
 .navbar {
   position: sticky;
   top: 0;
   z-index: 1000;
   width: 100%;
-  background: color-mix(in srgb, var(--background) 90%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border);
+  background: transparent;
+  border-bottom: 1px solid transparent;
 }
+
+/* ================================
+   NAVBAR INNER
+================================ */
 
 .navbar-inner {
   min-height: 72px;
@@ -24,11 +30,16 @@
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.05em;
+  color: var(--primary);
 }
 
 .logo span {
   color: var(--accent);
 }
+
+/* ================================
+   DESKTOP NAVIGATION
+================================ */
 
 .desktop-nav {
   display: flex;
@@ -60,6 +71,10 @@
   background: var(--accent);
   border-radius: 2px;
 }
+
+/* ================================
+   NAVBAR ACTIONS
+================================ */
 
 .navbar-actions {
   display: flex;
@@ -106,6 +121,10 @@
   transform: translateY(-1px);
 }
 
+/* ================================
+   MOBILE ACTIONS
+================================ */
+
 .mobile-actions {
   display: none;
 }
@@ -130,6 +149,10 @@
   display: none;
 }
 
+/* ================================
+   TABLET AND MOBILE
+================================ */
+
 @media (max-width: 900px) {
   .desktop-nav,
   .navbar-actions {
@@ -152,14 +175,15 @@
     height: 36px;
   }
 
+  /* Dropdown remains readable */
   .mobile-menu {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
+    overflow: hidden;
+    background: var(--surface);
     border-top: 1px solid transparent;
-    background: color-mix(in srgb, var(--background) 90%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.04);
     transition:
       grid-template-rows 0.3s ease,
       opacity 0.25s ease,
@@ -192,7 +216,7 @@
 
   .mobile-link:hover,
   .mobile-link.active {
-    background: var(--surface);
+    background: var(--background);
     color: var(--primary);
   }
 
@@ -210,6 +234,10 @@
     font-weight: 600;
   }
 }
+
+/* ================================
+   SMALL PHONES
+================================ */
 
 @media (max-width: 480px) {
   .navbar-inner {
@@ -230,6 +258,10 @@
     height: 34px;
   }
 }
+
+/* ================================
+   REDUCED MOTION
+================================ */
 
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu,
