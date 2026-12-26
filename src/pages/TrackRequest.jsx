@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Search, CheckCircle2, Clock3, XCircle } from 'lucide-react'
@@ -24,30 +25,35 @@ export default function TrackRequest() {
     setError('')
     setResult(null)
 
-    const { data, error: supabaseError } = await supabase.rpc(
-      'check_request_status',
-      {
-        p_request_code: requestCode.trim(),
-        p_email: email.trim(),
-      }
-    )
-
-    setLoading(false)
-
-    if (supabaseError) {
-      console.error(supabaseError)
-      setError('Unable to check your request. Please try again.')
-      return
-    }
-
-    if (!data || data.length === 0) {
-      setError(
-        'No request was found with that request code and email.'
+    try {
+      const { data, error: supabaseError } = await supabase.rpc(
+        'check_request_status',
+        {
+          p_request_code: requestCode.trim(),
+          p_email: email.trim(),
+        }
       )
-      return
-    }
 
-    setResult(data[0])
+      if (supabaseError) {
+        console.error(supabaseError)
+        setError('Unable to check your request. Please try again.')
+        return
+      }
+
+      if (!data || data.length === 0) {
+        setError(
+          'No request was found with that request code and email.'
+        )
+        return
+      }
+
+      setResult(data[0])
+    } catch (err) {
+      console.error('Request tracking error:', err)
+      setError('Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   function getStatusContent(status) {
@@ -78,6 +84,10 @@ export default function TrackRequest() {
     }
   }
 
+  const statusContent = result
+    ? getStatusContent(result.status)
+    : null
+
   return (
     <main className="track-page">
       <section className="track-hero">
@@ -87,6 +97,7 @@ export default function TrackRequest() {
             className="track-header"
             initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
           >
             <span className="section-eyebrow">
               REQUEST STATUS
@@ -119,12 +130,17 @@ export default function TrackRequest() {
                 <input
                   id="request-code"
                   type="text"
-                  placeholder="NX-12345"
+                  placeholder="ARV-12345"
                   value={requestCode}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setRequestCode(e.target.value)
-                  }
+                    setError('')
+                    setResult(null)
+                  }}
+                  autoComplete="off"
+                  maxLength={9}
                   disabled={loading}
+                  required
                 />
               </div>
 
@@ -138,15 +154,19 @@ export default function TrackRequest() {
                   type="email"
                   placeholder="you@example.com"
                   value={email}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setEmail(e.target.value)
-                  }
+                    setError('')
+                    setResult(null)
+                  }}
+                  autoComplete="email"
                   disabled={loading}
+                  required
                 />
               </div>
 
               {error && (
-                <div className="track-error">
+                <div className="track-error" role="alert">
                   {error}
                 </div>
               )}
@@ -165,22 +185,22 @@ export default function TrackRequest() {
 
             {result && (
               <motion.div
-                className={`track-result ${getStatusContent(result.status).className}`}
+                className={`track-result ${statusContent.className}`}
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
               >
-                {getStatusContent(result.status).icon}
+                {statusContent.icon}
 
                 <span className="result-label">
                   {result.status.toUpperCase()}
                 </span>
 
                 <h2>
-                  {getStatusContent(result.status).title}
+                  {statusContent.title}
                 </h2>
 
                 <p>
-                  {getStatusContent(result.status).text}
+                  {statusContent.text}
                 </p>
 
                 <div className="result-code">

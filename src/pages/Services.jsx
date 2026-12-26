@@ -1,4 +1,7 @@
+
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
+
 import {
   ArrowUpRight,
   Code2,
@@ -281,13 +284,13 @@ export default function Services() {
               </h2>
             </div>
 
-            <a
-              href="/contact"
+            <Link
+              to="/contact"
               className="btn btn-primary"
             >
               Start a project
               <ArrowUpRight size={17} />
-            </a>
+            </Link>
           </motion.div>
 
         </div>

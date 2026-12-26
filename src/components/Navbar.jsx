@@ -32,7 +32,7 @@ export default function Navbar() {
     )
 
     localStorage.setItem(
-      'nexora-theme',
+      'arvex-theme',
       darkMode ? 'dark' : 'light'
     )
   }, [darkMode])

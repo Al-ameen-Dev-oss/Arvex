@@ -1,6 +1,14 @@
+
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
+
 import {
-  ArrowRight, ArrowUpRight, Code2, Palette, Smartphone, Sparkles,
+  ArrowRight,
+  ArrowUpRight,
+  Code2,
+  Palette,
+  Smartphone,
+  Sparkles,
 } from 'lucide-react'
 
 import '../styles/Home.css'
@@ -76,21 +84,14 @@ export default function Home() {
             </p>
 
             <div className="hero-buttons">
-              <a
-                href="/contact"
+              <Link
+                to="/contact"
                 className="btn btn-primary"
               >
                 Start a project
                 <ArrowUpRight size={17} />
-              </a>
+              </Link>
 
-              <a
-                href="#work"
-                className="btn btn-outline"
-              >
-                Explore our work
-                <ArrowRight size={17} />
-              </a>
             </div>
           </motion.div>
 
@@ -103,7 +104,7 @@ export default function Home() {
           >
             <div className="visual-card main-card">
               <div className="visual-top">
-                <span>NX / 001</span>
+                <span>AR / 001</span>
 
                 <span className="visual-status">
                   <span />
@@ -167,13 +168,13 @@ export default function Home() {
               memorable, and easy to understand.
             </p>
 
-            <a
-              href="/about"
+            <Link
+              to="/about"
               className="text-link"
             >
-              More about NEXORA
+              More about ARVEX
               <ArrowRight size={17} />
-            </a>
+            </Link>
           </div>
 
         </div>
@@ -226,7 +227,10 @@ export default function Home() {
                     <p>{service.text}</p>
                   </div>
 
-                  <ArrowUpRight className="service-arrow" size={20} />
+                  <ArrowUpRight
+                    className="service-arrow"
+                    size={20}
+                  />
                 </motion.article>
               )
             })}
@@ -253,13 +257,13 @@ export default function Home() {
               </h2>
             </div>
 
-            <a
-              href="/services"
+            <Link
+              to="/services"
               className="text-link"
             >
               Our capabilities
               <ArrowRight size={17} />
-            </a>
+            </Link>
           </div>
 
           <div className="projects-grid">
@@ -316,13 +320,13 @@ export default function Home() {
               </h2>
             </div>
 
-            <a
-              href="/contact"
+            <Link
+              to="/contact"
               className="btn btn-primary"
             >
               Start a conversation
               <ArrowUpRight size={17} />
-            </a>
+            </Link>
           </motion.div>
 
         </div>

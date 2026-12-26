@@ -1,4 +1,7 @@
+
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
+
 import {
   ArrowUpRight,
   Check,
@@ -96,13 +99,13 @@ export default function About() {
               looks considered and works exactly as it should.
             </p>
 
-            <a
-              href="/contact"
+            <Link
+              to="/contact"
               className="btn btn-primary about-button"
             >
               Work with us
               <ArrowUpRight size={17} />
-            </a>
+            </Link>
           </div>
 
         </div>
@@ -213,13 +216,13 @@ export default function About() {
               </h2>
             </div>
 
-            <a
-              href="/contact"
+            <Link
+              to="/contact"
               className="btn btn-primary"
             >
               Start a project
               <ArrowUpRight size={17} />
-            </a>
+            </Link>
           </motion.div>
 
         </div>
