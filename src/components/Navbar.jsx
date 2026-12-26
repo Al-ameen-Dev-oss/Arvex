@@ -19,53 +19,54 @@ const navLinks = [
   { name: 'Track Request', path: '/track' },
 ]
 
-export default function Navbar() {
+const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem('arvex-theme') === 'dark'
+    return (
+      localStorage.getItem('arvex-theme') === 'dark' ||
+      (!localStorage.getItem('arvex-theme') &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches)
+    )
   })
 
   useEffect(() => {
-    document.documentElement.setAttribute(
-      'data-theme',
-      darkMode ? 'dark' : 'light'
-    )
+    const theme = darkMode ? 'dark' : 'light'
 
-    localStorage.setItem(
-      'arvex-theme',
-      darkMode ? 'dark' : 'light'
-    )
+    document.documentElement.setAttribute('data-theme', theme)
+    localStorage.setItem('arvex-theme', theme)
   }, [darkMode])
+
+  useEffect(() => {
+    const closeMenu = () => setMenuOpen(false)
+
+    window.addEventListener('resize', closeMenu)
+
+    return () => window.removeEventListener('resize', closeMenu)
+  }, [])
 
   const toggleTheme = () => {
     setDarkMode((current) => !current)
   }
 
-  const closeMenu = () => {
-    setMenuOpen(false)
-  }
-
   return (
     <header className="navbar">
-      <div className="container navbar-inner">
+      <div className="navbar-container">
 
         <Link
           to="/"
-          className="logo"
-          onClick={closeMenu}
+          className="navbar-logo"
+          onClick={() => setMenuOpen(false)}
         >
           ARVEX<span>.</span>
         </Link>
 
-        <nav className="desktop-nav">
+        <nav className="navbar-links">
           {navLinks.map((link) => (
             <NavLink
               key={link.path}
               to={link.path}
-              className={({ isActive }) =>
-                isActive ? 'nav-link active' : 'nav-link'
-              }
+              end={link.path === '/'}
             >
               {link.name}
             </NavLink>
@@ -74,87 +75,55 @@ export default function Navbar() {
 
         <div className="navbar-actions">
           <button
+            type="button"
             className="theme-button"
             onClick={toggleTheme}
-            aria-label={
-              darkMode
-                ? 'Switch to light mode'
-                : 'Switch to dark mode'
-            }
+            aria-label={`Switch to ${darkMode ? 'light' : 'dark'} mode`}
+            title={`Switch to ${darkMode ? 'light' : 'dark'} mode`}
           >
-            {darkMode ? (
-              <Sun size={18} />
-            ) : (
-              <Moon size={18} />
-            )}
+            {darkMode ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
-          <Link
-            to="/contact"
-            className="navbar-cta"
-          >
-            Start a project
-            <ArrowUpRight size={16} />
+          <Link to="/contact" className="navbar-cta">
+            Let's Talk <ArrowUpRight size={14} />
           </Link>
-        </div>
-
-        <div className="mobile-actions">
-          <button
-            className="theme-button"
-            onClick={toggleTheme}
-            aria-label={
-              darkMode
-                ? 'Switch to light mode'
-                : 'Switch to dark mode'
-            }
-          >
-            {darkMode ? (
-              <Sun size={19} />
-            ) : (
-              <Moon size={19} />
-            )}
-          </button>
 
           <button
-            className="menu-button"
+            type="button"
+            className="mobile-menu-button"
             onClick={() => setMenuOpen((current) => !current)}
-            aria-label="Toggle navigation"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
           >
-            {menuOpen ? (
-              <X size={24} />
-            ) : (
-              <Menu size={24} />
-            )}
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
 
-      <div className={`mobile-menu ${menuOpen ? 'open' : ''}`}>
-        <nav>
+      {menuOpen && (
+        <nav className="mobile-menu">
           {navLinks.map((link) => (
             <NavLink
               key={link.path}
               to={link.path}
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                isActive ? 'mobile-link active' : 'mobile-link'
-              }
+              end={link.path === '/'}
+              onClick={() => setMenuOpen(false)}
             >
               {link.name}
             </NavLink>
           ))}
-        </nav>
 
-        <Link
-          to="/contact"
-          className="mobile-cta"
-          onClick={closeMenu}
-        >
-          Start a project
-          <ArrowUpRight size={17} />
-        </Link>
-      </div>
+          <Link
+            to="/contact"
+            className="mobile-menu-cta"
+            onClick={() => setMenuOpen(false)}
+          >
+            Let's Talk <ArrowUpRight size={15} />
+          </Link>
+        </nav>
+      )}
     </header>
   )
 }
+
+export default Navbar
