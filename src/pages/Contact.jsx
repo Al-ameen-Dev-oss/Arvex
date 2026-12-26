@@ -68,8 +68,10 @@ export default function Contact() {
 
     try {
       // STEP 1: SAVE REQUEST TO SUPABASE
+      // No SELECT is performed, so public visitors
+      // do not need permission to read submitted requests.
 
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('requests')
         .insert({
           request_code: generatedCode,
@@ -80,8 +82,6 @@ export default function Contact() {
           cv_path: null,
           status: 'pending',
         })
-        .select('request_code')
-        .single()
 
       if (error) {
         console.error('Supabase error:', error)
@@ -92,7 +92,7 @@ export default function Contact() {
 
       // STEP 2: CONFIRM SUCCESS
 
-      const savedCode = data?.request_code || generatedCode
+      const savedCode = generatedCode
 
       setRequestCode(savedCode)
       setSubmitted(true)
