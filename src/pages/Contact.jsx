@@ -220,7 +220,7 @@ export default function Contact() {
                 </div>
                 <div>
                   <span>Email</span>
-                  <strong>lmuhammad7341585@gmail.com</strong>
+                  <strong>arvex@gmail.com</strong>
                 </div>
               </a>
 
