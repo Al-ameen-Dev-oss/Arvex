@@ -212,7 +212,7 @@ export default function Contact() {
             <div className="contact-details">
 
               <a
-                href="mailto:lmuhammad7341585@gmail.com"
+                href="mailto:arvexstudio6.com"
                 className="contact-detail"
               >
                 <div className="contact-icon">
@@ -220,7 +220,7 @@ export default function Contact() {
                 </div>
                 <div>
                   <span>Email</span>
-                  <strong>arvex@gmail.com</strong>
+                  <strong>arvexstudio6@gmail.com</strong>
                 </div>
               </a>
 
