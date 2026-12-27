@@ -212,7 +212,7 @@ export default function Contact() {
             <div className="contact-details">
 
               <a
-                href="mailto:arvexstudio6.com"
+                href="mailto:arvexstudio6@gmail.com"
                 className="contact-detail"
               >
                 <div className="contact-icon">
